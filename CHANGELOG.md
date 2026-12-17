@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Detailed reasoning is in `CHAT_HISTORY.md`, decisions in `DECISIONS.md`.
 
+## 2026-12-17
+
+### Changed
+- **New look (web game and MATLAB edition):** menus, setup, pause, HUD and messages follow the team's design system: black, white, warm grey and one signal red, Montserrat, square corners. White means faster, red slower; penalties and invalid laps are a wine-red band. The LTS ghost car stays gold. The online version has it too.
+- **Wheel setup opens in the middle** of the screen, and on a phone the menu's setup list is easier to read.
+
 ## 2026-11-15
 
 ### Changed

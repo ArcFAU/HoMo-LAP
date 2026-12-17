@@ -1,4 +1,4 @@
-Last updated: 2026-11-15 (offline play, the previous export, the FS Lap entry; the other HoMo-LAP entries are as of 2026-11-08)
+Last updated: 2026-12-17 (the design system and the online version; offline play and the FS Lap entry are as of 2026-11-15; the other HoMo-LAP entries are as of 2026-11-08)
 
 ## Done
 
@@ -18,7 +18,7 @@ Last updated: 2026-11-15 (offline play, the previous export, the FS Lap entry; t
   - Back plate `SOLID003` included since 2026-11-07.
   - Served as `car.json` (meshopt) with `car_q.json` (quantized) as fallback.
 - **Online:**
-  - Claude artifact "HoMo-LAP" (formerly "Hot Lap"), https://claude.ai/artifact/38hveqdzZbP5zHJUSUfVmb, version `1794148607-1787` (2026-11-08: renamed to HoMo-LAP; before that `1794144097-5855` with the modes, setup editor and livery fixes; before that `1794092839-d6fc` with the shared leaderboard; capabilities `db` with rules `boards` read view / write owner and `boards/{self}` read view / write interact, `user` with scope profile).
+  - Claude artifact "HoMo-LAP" (formerly "Hot Lap"), https://claude.ai/artifact/38hveqdzZbP5zHJUSUfVmb, version `1797512738-840b` (2026-12-17: the team's design system, and everything since 2026-11-08, such as the wheel setup; before that `1794148607-1787`, renamed to HoMo-LAP; before that `1794144097-5855` with the modes, setup editor and livery fixes; before that `1794092839-d6fc` with the shared leaderboard; capabilities `db` with rules `boards` read view / write owner and `boards/{self}` read view / write interact, `user` with scope profile).
   - Leaderboard data lives in the artifact's db, not in this folder. Read it with Claude's ArtifactData tool (collection `boards`).
   - Shared as "Anyone with the link" (set by the owner with the Share button).
   - `game\` in this folder matches that version.
@@ -61,6 +61,6 @@ Last updated: 2026-11-15 (offline play, the previous export, the FS Lap entry; t
 - **Touch controls:** temporary. Remove them later when the owner asks: `TOUCH_CONTROLS = false` or delete the marked blocks.
 - **Old export folder:** `E:\UE\livery\hotlap_export` was deleted on 2026-11-14 with the owner's approval, after checking that every file in it is also in this folder.
 - **Hidden parts:** only `SOLID003` from the hidden collection `07_Hardware` is exported. If other small parts look missing, add them to the list in `blender\export_hotlap.py`.
-- **Offline play (2026-11-15):** `Play HoMo-LAP.bat` works without internet: the page falls back to the same three.js r128 files in `game\lib` (MIT, with its LICENSE) when the CDN can't be reached. Checked in headless Chrome with the CDN hosts blocked: three.js, the GLTF loader and the meshopt decoder load, revision 128, the 3D view starts. The Google fonts are not copied, so offline the system fonts show. The online artifact still loads from the CDN (not republished).
+- **Offline play (2026-11-15):** `Play HoMo-LAP.bat` works without internet: the page falls back to the same three.js r128 files in `game\lib` (MIT, with its LICENSE) when the CDN can't be reached. Checked in headless Chrome with the CDN hosts blocked: three.js, the GLTF loader and the meshopt decoder load, revision 128, the 3D view starts. The Google fonts are not copied, so offline the system fonts show. The online artifact loads from the CDN.
 - **Tests:** no automated test suite in this folder yet. The 2026-11-07 checks ran in headless Chrome in Claude's cloud workspace; those scripts were not copied here.
 - **Livery updates:** when the livery in the .blend changes, copy the new images into `game\livery\` (at most 2048 px wide) and republish.

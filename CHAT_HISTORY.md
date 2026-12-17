@@ -1683,3 +1683,33 @@ Final response (summary): see `high-end/CHAT_HISTORY.md`, entry of 2026-11-12. H
 
 - Owner (verbatim, in the FS Lap session): "turns out the map from LTS was mistaken as mirroed due to wrong sign. FSG map can be used as it is." Full entry in `high-end\CHAT_HISTORY.md`.
 - Work record: no HoMo-LAP code changed (the owner: HoMo-LAP is picked up once FS Lap is finished). FS Lap mirrors the track back in its own conversion. `STATUS.md` notes that the web game and the MATLAB edition still drive it mirrored (lap times unaffected); `CHANGELOG.md`'s FS Lap lines updated. Not committed.
+
+## 2026-12-17 — the team's design system in the web game, the online version and the MATLAB edition
+
+- Owner (verbatim, in the FS Lap session, after FS Lap's menus and HUD got the look): "nice, now impliment it in everyother versions, party copy as well. and where is the actuall best lap from team building. the one with 1:01:00."
+- Response (verbatim; the short progress messages in between are not reproduced):
+
+> The new look is in the browser game, its online version and the MATLAB edition. **The party copy and the download zip still have the old look.** They need a new FS Lap build, and your Ansys solve left too little memory for it. The build starts by itself about 10 minutes after Ansys is done, and needs roughly 45 minutes. Please keep the PC on and leave this session open. The current party copy still works if you need it before then.
+>
+> **Where the 1:01 lap is**
+> - It's **1:01.686**, driven on 20 November at about 20:09, the evening before the team event. The files don't say who drove it.
+> - The lap is in `E:\HOT LAP\high-end\FSLapUE\Saved\Runs\2026-11-20_200947_hotlap\lap_01`. The party copy has it saved as a best lap too.
+> - You don't see it because best laps are kept separately for each car model, setup and driver assist setting. The game starts on FS Lap's own car model, but this lap was on the ADTM.
+> - To see it, choose SETUP → Vehicle model → ADTM, with the stock setup and driver assist off.
+> - At the event itself, the best clean lap was **1:02.298**. The fastest raw time was 1:01.501, but five cones made it 1:11.501.
+>
+> **What's done**
+> - **Browser game:** I checked the menu, setup, pause, driving and phone screens, and the AI still laps in 1:17.4.
+> - **Online:** it's the [same link](https://claude.ai/artifact/38hveqdzZbP5zHJUSUfVmb), and the leaderboard settings are unchanged. This also brings the wheel setup from November online.
+> - **MATLAB:** the menu, setup editor and game screen are restyled. It shows Segoe UI instead of Montserrat, because MATLAB only finds fonts installed for all users. To fix that, right-click the Montserrat files and choose "Install for all users".
+>
+> I didn't try a real wheel, open the online page after publishing, or rebuild the old MATLAB `HotLap.exe`. MATLAB also warns that your licence runs out in 14 days.
+>
+> Should the party icon start on the ADTM? Then guests would drive the same car model as the 1:01.686 lap, and that time would show as the one to beat with a wheel. The car would drive differently from your three test runs in the party copy, so try it once before Friday if you say yes.
+
+- Work record:
+  - `source\template.html`: the stylesheet (colours, Montserrat and Michroma, square corners, no skew or accent bars), the canvas colours, the message headline (`punchWord`), penalties and "wrong way" in the wine band, the setup note ("White bold labels"), the phone layout of the setup list, the wheel setup dialog centred. `game\index.html` rebuilt.
+  - `MATALB\HoMoLap.m`, `SetupEditor.m`, `+hotlap\Game.m`, new `+hotlap\fonts.m`. The originals are in `backup\` (not in git).
+  - Online artifact republished (`index.html` only), version `1797512738-840b`.
+  - Checks: headless Chrome with photos of the menu, setup, wheel setup, pause, HUD, messages, phone upright and sideways; AI lap 77.42 to 77.44 s; the only console error is the missing favicon. MATLAB: `hotlap.Game.selfTest` in the three modes (AI lap 77.422 s), photos of the messages, pause, menu and setup editor. After the last photos only the separators in the menu's setup list changed. Not checked: a real wheel, the online page after publishing, a lap played by hand.
+  - FS Lap (party copy, release zip): the build was stopped because an Ansys solve of the owner's needed the memory; it waits in the background. Recorded in `high-end\CHAT_HISTORY.md` when done.

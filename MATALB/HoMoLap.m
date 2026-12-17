@@ -14,19 +14,22 @@ E = hotlap.loadSetups();
 modes = {'sim', 'Hot lap', 'Team data and FS Rules penalties (2 s per cone, 10 s off course, cut = invalid).';
          'arcade', 'Arcade', 'Forgiving, drift-friendly handling with more grip and power. Space starts a slide. No penalties; laps kept separately.';
          'free', 'Free roam', 'Arcade handling on a large paddock with an FS skidpad and acceleration strip. 0–100 km/h and 75 m are timed from every standing start.'};
-ink = [0.04 0.05 0.06]; paper = [0.95 0.95 0.92]; red = [0.91 0.13 0.16]; muted = [0.56 0.58 0.62];
+F = hotlap.fonts();
+ink = [0.039 0.039 0.043]; paper = [1 1 1]; red = [0.89 0 0.059]; muted = [0.722 0.698 0.675];
 
 fig = uifigure('Name', 'HoMo-LAP · MATLAB edition', 'Position', [100 80 980 720], 'Color', ink);
 gl = uigridlayout(fig, [1 2], 'ColumnWidth', {520, '1x'}, 'BackgroundColor', ink, 'Padding', [24 18 24 18], 'ColumnSpacing', 26);
-L = uigridlayout(gl, [10 1], 'RowHeight', {44, 70, 46, 18, 96, 18, '1x', 30, 46, 30}, 'BackgroundColor', ink, 'Padding', 0, 'RowSpacing', 6);
+L = uigridlayout(gl, [10 1], 'RowHeight', {44, 70, 46, 18, 96, 26, '1x', 30, 46, 30}, 'BackgroundColor', ink, 'Padding', 0, 'RowSpacing', 6);
 hdr = uigridlayout(L, [1 2], 'ColumnWidth', {140, '1x'}, 'BackgroundColor', ink, 'Padding', 0);
 uiimage(hdr, 'ImageSource', fullfile(hotlap.root(), 'data', 'logo.png'));
-uilabel(hdr, 'Text', 'FS LAP SIMULATOR · FS RULES 2027 · MATLAB EDITION', 'FontColor', red, 'FontName', 'Consolas', 'FontSize', 11);
-uilabel(L, 'Text', 'HoMo-LAP', 'FontSize', 56, 'FontWeight', 'bold', 'FontAngle', 'italic', 'FontColor', paper);
+uilabel(hdr, 'Text', 'FS LAP SIMULATOR · FS RULES 2027 · MATLAB EDITION', 'FontColor', paper, 'FontName', F.tech, 'FontSize', 9);
+tt = uigridlayout(L, [1 2], 'ColumnWidth', {'fit', '1x'}, 'BackgroundColor', ink, 'Padding', 0, 'ColumnSpacing', 0);
+uilabel(tt, 'Text', 'HoMo-', 'FontSize', 52, 'FontName', F.head, 'FontColor', paper);
+uilabel(tt, 'Text', 'LAP', 'FontSize', 52, 'FontName', F.head, 'FontAngle', 'italic', 'FontColor', red);
 uilabel(L, 'Text', 'Drive the FAUmax τ on the FSG endurance layout from the lap-time simulation, with the team''s vehicle data. The LTS reference lap drives alongside you as a gold ghost.', ...
-    'FontColor', [0.79 0.8 0.82], 'WordWrap', 'on');
+    'FontColor', [0.722 0.698 0.675], 'WordWrap', 'on');
 uilabel(L, 'Text', 'MODE', 'FontColor', muted, 'FontWeight', 'bold', 'FontSize', 11);
-mg = uibuttongroup(L, 'BackgroundColor', [0.13 0.15 0.17], 'BorderType', 'none', 'SelectionChangedFcn', @(~, ~) refresh());
+mg = uibuttongroup(L, 'BackgroundColor', [0.078 0.078 0.086], 'BorderType', 'none', 'SelectionChangedFcn', @(~, ~) refresh());
 rb = gobjects(3, 1);
 for k = 1:3
     rb(k) = uiradiobutton(mg, 'Text', modes{k, 2}, 'Position', [10 96 - 30 * k 110 22], 'FontColor', paper, 'FontWeight', 'bold');
@@ -35,10 +38,10 @@ end
 sr = uigridlayout(L, [1 2], 'ColumnWidth', {'1x', 110}, 'BackgroundColor', ink, 'Padding', 0);
 uilabel(sr, 'Text', 'CAR SETUP', 'FontColor', muted, 'FontWeight', 'bold', 'FontSize', 11);
 uibutton(sr, 'Text', 'Edit setup', 'ButtonPushedFcn', @(~, ~) editSetup());
-lb = uilistbox(L, 'BackgroundColor', [0.13 0.15 0.17], 'FontColor', paper, 'FontName', 'Consolas', 'ValueChangedFcn', @(~, ~) refresh());
+lb = uilistbox(L, 'BackgroundColor', [0.078 0.078 0.086], 'FontColor', paper, 'FontName', F.body, 'ValueChangedFcn', @(~, ~) refresh());
 src = uilabel(L, 'Text', '', 'FontColor', muted, 'FontSize', 10.5, 'WordWrap', 'on');
 act = uigridlayout(L, [1 4], 'ColumnWidth', {150, 120, 110, '1x'}, 'BackgroundColor', ink, 'Padding', 0);
-uibutton(act, 'Text', 'START', 'FontSize', 20, 'FontWeight', 'bold', 'FontAngle', 'italic', 'BackgroundColor', red, 'FontColor', 'w', 'ButtonPushedFcn', @(~, ~) start());
+uibutton(act, 'Text', 'START', 'FontSize', 20, 'FontName', F.strong, 'BackgroundColor', red, 'FontColor', 'w', 'ButtonPushedFcn', @(~, ~) start());
 cbA = uicheckbox(act, 'Text', 'Assists', 'Value', true, 'FontColor', paper, 'ValueChangedFcn', @(~, ~) refresh());
 cam = uidropdown(act, 'Items', {'Chase', 'Onboard', 'High', 'Top-down'}, 'ItemsData', 1:4, 'Value', 1);
 uilabel(act, 'Text', '');
@@ -50,11 +53,12 @@ uibutton(tools, 'Text', 'Open Simulink model', 'ButtonPushedFcn', @(~, ~) openMo
 R = uigridlayout(gl, [4 1], 'RowHeight', {18, '1x', 18, 200}, 'BackgroundColor', ink, 'Padding', 0);
 uilabel(R, 'Text', 'YOUR BEST LAPS (THIS COMPUTER)', 'FontColor', muted, 'FontWeight', 'bold', 'FontSize', 11);
 tb = uitable(R, 'ColumnName', {'Mode', 'Setup', 'Assists', 'Best'}, 'RowName', {}, 'ColumnWidth', {70, '1x', 60, 80}, ...
-    'BackgroundColor', [0.93 0.93 0.92; 1 1 1], 'ForegroundColor', [0.1 0.11 0.12], 'FontName', 'Consolas');
+    'BackgroundColor', [0.961 0.953 0.941; 1 1 1], 'ForegroundColor', ink, 'FontName', F.body);
 uilabel(R, 'Text', 'LOG', 'FontColor', muted, 'FontWeight', 'bold', 'FontSize', 11);
-logA = uitextarea(R, 'Editable', 'off', 'BackgroundColor', [0.13 0.15 0.17], 'FontColor', [0.79 0.8 0.82], 'FontName', 'Consolas', ...
+logA = uitextarea(R, 'Editable', 'off', 'BackgroundColor', [0.078 0.078 0.086], 'FontColor', [0.722 0.698 0.675], 'FontName', F.body, ...
     'Value', {'Keys in the game: arrows or WASD drive, Space handbrake, R back on track,', 'C camera, G ghosts, Esc pause (then Q quits, Enter restarts).', ...
     sprintf('LTS reference lap: %.3f s on %s (%s).', T.lts.lapTime, 'A_FSGend_3', 'singleTrack_endurance.json')});
+set(findall(fig, 'Type', 'uibutton', '-not', 'BackgroundColor', red), 'BackgroundColor', ink, 'FontColor', paper);
 fillList(E(1).id); refresh();
 if isdeployed, waitfor(fig); end   % HoMoLap.exe: keep running until the launcher closes
 
@@ -63,7 +67,7 @@ if isdeployed, waitfor(fig); end   % HoMoLap.exe: keep running until the launche
 
     function fillList(sel)
         E = hotlap.loadSetups();
-        lb.Items = arrayfun(@(e) sprintf('%-8s %-20s ClA %.2f  CdA %.2f  %2d %%', e.car, e.name, e.vals.ClA, e.vals.CdA, round(e.vals.bal * 100)), E, 'UniformOutput', false);
+        lb.Items = arrayfun(@(e) sprintf('%s  ·  %s  ·  ClA %.2f  CdA %.2f  %d %%', e.car, e.name, e.vals.ClA, e.vals.CdA, round(e.vals.bal * 100)), E, 'UniformOutput', false);
         lb.ItemsData = {E.id};
         if any(strcmp({E.id}, sel)), lb.Value = sel; else, lb.Value = E(1).id; end
     end

@@ -31,8 +31,8 @@ classdef Game < handle
     properties (Constant)
         DT = 1 / 600
         CAMS = {'Chase', 'Onboard', 'High', 'Top-down'}
-        COL = struct('signal', [0.91 0.13 0.16], 'gold', [1 0.78 0.24], 'fast', [0.24 0.86 0.52], ...
-            'best', [0.71 0.42 1], 'paper', [0.95 0.95 0.92], 'muted', [0.56 0.58 0.62], 'ink', [0.04 0.05 0.06])
+        COL = struct('signal', [0.89 0 0.059], 'wine', [0.502 0 0], 'gold', [1 0.78 0.24], ...   % gold: the LTS ghost car only
+            'paper', [1 1 1], 'muted', [0.722 0.698 0.675], 'surface', [0.078 0.078 0.086], 'ink', [0.039 0.039 0.043])
     end
 
     methods
@@ -56,7 +56,7 @@ classdef Game < handle
             g.resetLap(); g.frReset();
             g.buildFigure(o.visible);
             g.toGrid();
-            if strcmp(mode, 'free'), g.state = 'race'; g.showMsg('Free roam', 'fast', 2, 'Drive anywhere · R takes you back to the start');
+            if strcmp(mode, 'free'), g.state = 'race'; g.showMsg('Free roam', 'info', 2, 'Drive anywhere · R takes you back to the start');
             else, g.state = 'countdown'; g.cd.t = 0; g.cd.hold = 0.5 + rand * 0.8; end
         end
 
@@ -115,7 +115,7 @@ classdef Game < handle
                     case 'countdown'
                         g.cd.t = g.cd.t + g.DT;
                         if g.cd.t >= 3.0 + g.cd.hold
-                            g.state = 'race'; g.showMsg('Go', 'fast', 0.9, '');
+                            g.state = 'race'; g.showMsg('Go', 'info', 0.9, '');
                         end
                     case 'race'
                         if mod(k, 4) == 0
@@ -138,11 +138,11 @@ classdef Game < handle
                                 elseif ~out && abs(g.car.lat) < g.T.HALF
                                     g.oc = false;
                                 end
-                                if g.car.outT > 1.5, g.car.outT = 0; g.backOnTrack(); g.showMsg('Back on track', 'gold', 1.4, 'You left the event area'); end
+                                if g.car.outT > 1.5, g.car.outT = 0; g.backOnTrack(); g.showMsg('Back on track', 'info', 1.4, 'You left the event area'); end
                                 i = g.H.nearI; along = g.car.vx * cos(g.car.h - atan2(g.T.TTY(i), g.T.TTX(i)));
                                 if along < -1.5, g.wrongT = g.wrongT + 4 * g.DT; else, g.wrongT = 0; end
                             elseif g.car.outT > 1.5
-                                g.car.outT = 0; g.showMsg('Edge of the paddock', 'gold', 1.2, 'Turn around or press R');
+                                g.car.outT = 0; g.showMsg('Edge of the paddock', 'info', 1.2, 'Turn around or press R');
                             end
                         end
                 end
@@ -156,8 +156,8 @@ classdef Game < handle
 
         function post(g, dt)
             if ~strcmp(g.state, 'countdown'), g.conesUpdate(dt); g.skids(); end
-            if g.msgT > 0, g.msgT = g.msgT - dt; if g.msgT <= 0, g.H.msgT.String = ''; g.H.msgS.String = ''; end, end
-            if strcmp(g.state, 'race') && g.wrongT > 0.8 && g.msgT <= 0, g.showMsg('Wrong way', 'gold', 0.6, 'Turn around or press R'); end
+            if g.msgT > 0, g.msgT = g.msgT - dt; if g.msgT <= 0, g.H.msgT.String = ''; g.H.msgS.String = ''; g.H.msgP.Visible = 'off'; end, end
+            if strcmp(g.state, 'race') && g.wrongT > 0.8 && g.msgT <= 0, g.showMsg('Wrong way', 'bad', 0.6, 'Turn around or press R'); end
         end
 
         function resetLap(g)
@@ -183,7 +183,7 @@ classdef Game < handle
 
         function backOnTrack(g)
             if strcmp(g.mode, 'free')
-                g.toGrid(); g.showMsg('Back to the start', 'fast', 1.2, 'Acceleration strip'); return;
+                g.toGrid(); g.showMsg('Back to the start', 'info', 1.2, 'Acceleration strip'); return;
             end
             g.invalidate('Reset', sprintf('Lap %d will not count', g.lap.n));
             s = g.car.s; n = g.lap.n; lp = g.lap;
@@ -219,7 +219,7 @@ classdef Game < handle
                 if g.lap.active && g.lap.next == 3, g.finishLap(tc); end
                 g.startLap(tc, s);
             elseif d < 0 && s > prev && g.lap.active
-                g.lap.active = false; g.showMsg('Lap aborted', 'signal', 1.6, 'Crossed the line backwards');
+                g.lap.active = false; g.showMsg('Lap aborted', 'bad', 1.6, 'Crossed the line backwards');
             end
         end
 
@@ -228,9 +228,9 @@ classdef Game < handle
             g.paintSector(k, st);
             if ~g.lap.valid, return; end
             b = g.bestNow(); dl = ts - g.T.lts.splits(k);
-            if isempty(b), g.showMsg(sprintf('Sector %d', k), 'gold', 1.6, sprintf('%s to the LTS lap', fmtD(dl, 2)));
+            if isempty(b), g.showMsg(sprintf('Sector %d', k), 'gain', 1.6, sprintf('%s to the LTS lap', fmtD(dl, 2)));
             else
-                d = ts - b.splits(k); c = 'gold'; if d < 0, c = 'fast'; end
+                d = ts - b.splits(k); c = 'info'; if d < 0, c = 'gain'; end
                 g.showMsg(sprintf('Sector %d  %s', k, fmtD(d, 2)), c, 1.6, sprintf('%s to the LTS lap', fmtD(dl, 2)));
             end
         end
@@ -246,13 +246,13 @@ classdef Game < handle
                 if isempty(b) || t < b.t
                     g.bests.(k) = struct('key', hotlap.bestKey(g.entry, g.mode, g.assist), 't', t, 'raw', raw, 'sectors', s, 'splits', g.lap.splits, 'ghost', g.lap.rec);
                     if isempty(b), ttl = 'Lap set'; else, ttl = 'New best lap'; end
-                    g.showMsg(ttl, 'best', 2.6, sprintf('%s%s   %s to LTS', fmt(t), penTxt, fmtD(t - g.T.lts.lapTime, 2)));
+                    g.showMsg(ttl, 'info', 2.6, sprintf('%s%s   %s to LTS', fmt(t), penTxt, fmtD(t - g.T.lts.lapTime, 2)));
                     g.saveBests();
                 else
-                    g.showMsg(fmt(t), 'gold', 2.4, sprintf('%s to your best%s', fmtD(t - b.t, 3), penTxt));
+                    g.showMsg(fmt(t), 'gain', 2.4, sprintf('%s to your best%s', fmtD(t - b.t, 3), penTxt));
                 end
             else
-                g.showMsg('Lap invalid', 'signal', 2.4, [fmt(t) ' · cut the track, not counted']);
+                g.showMsg('Lap invalid', 'bad', 2.4, [fmt(t) ' · cut the track, not counted']);
             end
             g.laps(end+1, :) = [g.lap.n, t, g.lap.valid, g.lap.pen];
             g.last = struct('t', t, 'valid', g.lap.valid);
@@ -260,12 +260,12 @@ classdef Game < handle
 
         function invalidate(g, reason, sub)
             if ~g.lap.active || ~g.lap.valid, return; end
-            g.lap.valid = false; g.showMsg(reason, 'signal', 1.8, sub);
+            g.lap.valid = false; g.showMsg(reason, 'bad', 1.8, sub);
         end
 
         function addPenalty(g, sec, label, sub)
             if ~g.lap.active, return; end
-            g.lap.pen = g.lap.pen + sec; g.showMsg(label, 'gold', 1.2, sub);
+            g.lap.pen = g.lap.pen + sec; g.showMsg(label, 'bad', 1.2, sub);
         end
 
         function b = bestNow(g)
@@ -293,11 +293,11 @@ classdef Game < handle
                 F.t = F.t + dt; F.d = F.d + max(g.car.vx, 0) * dt;
                 if ~F.got100 && v >= 100 / 3.6
                     F.got100 = true; F.t100 = F.t; F.b100 = min(F.b100, F.t); if isnan(F.b100), F.b100 = F.t; end
-                    g.showMsg('0–100 km/h', 'fast', 1.6, sprintf('%.2f s', F.t));
+                    g.showMsg('0–100 km/h', 'info', 1.6, sprintf('%.2f s', F.t));
                 end
                 if ~F.got75 && F.d >= 75
                     F.got75 = true; F.t75 = F.t; F.b75 = min(F.b75, F.t); if isnan(F.b75), F.b75 = F.t; end
-                    g.showMsg('75 m', 'fast', 1.6, sprintf('%.3f s · %d km/h', F.t, round(v * 3.6)));
+                    g.showMsg('75 m', 'info', 1.6, sprintf('%.3f s · %d km/h', F.t, round(v * 3.6)));
                 end
                 if (F.got100 && F.got75) || F.t > 30, F.run = false; end
             end
@@ -391,9 +391,9 @@ classdef Game < handle
                 case 'r'
                     if strcmp(g.state, 'race'), g.backOnTrack(); end
                 case 'c'
-                    g.camMode = mod(g.camMode, 4) + 1; g.camSnap = true; g.showMsg(['Camera: ' g.CAMS{g.camMode}], 'fast', 0.8, '');
+                    g.camMode = mod(g.camMode, 4) + 1; g.camSnap = true; g.showMsg(['Camera: ' g.CAMS{g.camMode}], 'info', 0.8, '');
                 case 'g'
-                    g.ghostOn = ~g.ghostOn; g.showMsg(['Ghost cars: ' onoff(g.ghostOn)], 'fast', 0.8, '');
+                    g.ghostOn = ~g.ghostOn; g.showMsg(['Ghost cars: ' onoff(g.ghostOn)], 'info', 0.8, '');
             end
         end
 
@@ -431,13 +431,13 @@ classdef Game < handle
             o = T.HALF + 0.3; Lx = T.x + T.NX * o; Ly = T.y + T.NY * o; Rx = T.x - T.NX * o; Ry = T.y - T.NY * o; N = T.N;
             V = [[Lx; Rx], -[Ly; Ry], 0.01 * ones(2 * N, 1)]; i = (1:N)'; j = mod(i, N) + 1;
             patch(ax, 'Vertices', V, 'Faces', [i j N + j N + i], 'FaceColor', [0.3 0.31 0.33], 'EdgeColor', 'none', 'FaceLighting', 'none');
-            stripe(ax, T, 0, 0.3, 2 * T.HALF + 1, [0.95 0.95 0.92]);
+            stripe(ax, T, 0, 0.3, 2 * T.HALF + 1, [1 1 1]);
             for k = 1:2, stripe(ax, T, k * T.LEN / 3, 0.16, 2 * T.HALF + 1, [1 0.78 0.24]); end
             % free roam: start and finish of the acceleration strip, skidpad timing line
             Ac = T.ACC; Sk = T.SKID; ln = gobjects(0);
-            for dx = [0 Ac.len], ln(end+1) = patch(ax, 'XData', Ac.x + dx + [-0.15 0.15 0.15 -0.15], 'YData', -(Ac.y + [-1 -1 1 1] * (Ac.w / 2 + 0.3)), 'ZData', 0.025 * [1 1 1 1], 'FaceColor', [0.95 0.95 0.92], 'EdgeColor', 'none', 'FaceLighting', 'none'); end %#ok<AGROW>
+            for dx = [0 Ac.len], ln(end+1) = patch(ax, 'XData', Ac.x + dx + [-0.15 0.15 0.15 -0.15], 'YData', -(Ac.y + [-1 -1 1 1] * (Ac.w / 2 + 0.3)), 'ZData', 0.025 * [1 1 1 1], 'FaceColor', [1 1 1], 'EdgeColor', 'none', 'FaceLighting', 'none'); end %#ok<AGROW>
             hw = (Sk.d - 2 * Sk.ri) / 2 + 0.3;
-            ln(end+1) = patch(ax, 'XData', Sk.x + [-0.15 0.15 0.15 -0.15], 'YData', -(Sk.y + [-1 -1 1 1] * hw), 'ZData', 0.025 * [1 1 1 1], 'FaceColor', [0.95 0.95 0.92], 'EdgeColor', 'none', 'FaceLighting', 'none');
+            ln(end+1) = patch(ax, 'XData', Sk.x + [-0.15 0.15 0.15 -0.15], 'YData', -(Sk.y + [-1 -1 1 1] * hw), 'ZData', 0.025 * [1 1 1 1], 'FaceColor', [1 1 1], 'EdgeColor', 'none', 'FaceLighting', 'none');
             g.freeLines = ln;
             % scenery
             g.treesT = trees(ax, T.trees); g.treesFr = trees(ax, T.treesF);
@@ -491,21 +491,21 @@ classdef Game < handle
         end
 
         function buildHud(g)
-            C = g.COL; mono = 'Consolas'; disp_ = 'Arial Narrow';
+            C = g.COL; F = hotlap.fonts(); mono = F.body; disp_ = F.head;
             hx = axes(g.fig, 'Units', 'normalized', 'Position', [0 0 1 1], 'XLim', [0 1], 'YLim', [0 1], 'Visible', 'off', 'HitTest', 'off');
             hold(hx, 'on'); g.hax = hx;
-            pnl = @(x0, y0, x1, y1) patch(hx, [x0 x1 x1 x0], [y0 y0 y1 y1], C.ink, 'FaceAlpha', 0.84, 'EdgeColor', 'none');
+            pnl = @(x0, y0, x1, y1) patch(hx, [x0 x1 x1 x0], [y0 y0 y1 y1], C.ink, 'FaceAlpha', 0.84, 'EdgeColor', 'w', 'EdgeAlpha', 0.24);
             txt = @(x, y, s, varargin) text(hx, x, y, s, 'Color', C.paper, 'FontName', mono, 'FontSize', 11, 'Interpreter', 'none', varargin{:});
             % timing tower
-            pnl(0.01, 0.6, 0.235, 0.98); patch(hx, [0.01 0.014 0.014 0.01], [0.6 0.6 0.98 0.98], C.signal, 'EdgeColor', 'none');
-            g.H.lapNo = txt(0.025, 0.955, 'Out lap', 'FontName', disp_, 'FontWeight', 'bold', 'FontSize', 12, 'Color', C.muted);
-            g.H.chip = txt(0.225, 0.955, '', 'HorizontalAlignment', 'right', 'FontName', disp_, 'FontWeight', 'bold', 'FontSize', 11, 'Color', C.fast);
-            g.H.cur = txt(0.025, 0.895, '0:00.000', 'FontSize', 28, 'FontWeight', 'bold');
+            pnl(0.01, 0.6, 0.235, 0.98);
+            g.H.lapNo = txt(0.025, 0.955, 'Out lap', 'FontName', disp_, 'FontSize', 12, 'Color', C.muted);
+            g.H.chip = txt(0.225, 0.955, '', 'HorizontalAlignment', 'right', 'FontName', disp_, 'FontSize', 11, 'Color', C.muted);
+            g.H.cur = txt(0.025, 0.895, '0:00.000', 'FontSize', 26, 'FontName', disp_);
             g.H.dPb = txt(0.025, 0.835, 'vs your best  –', 'FontSize', 10.5);
             g.H.dLts = txt(0.125, 0.835, 'vs LTS  –', 'FontSize', 10.5);
             for k = 1:3
                 x0 = 0.025 + (k - 1) * 0.068;
-                g.H.secP(k) = patch(hx, [x0 x0 + 0.064 x0 + 0.064 x0], [0.78 0.78 0.81 0.81], [0.13 0.15 0.17], 'EdgeColor', 'none');
+                g.H.secP(k) = patch(hx, [x0 x0 + 0.064 x0 + 0.064 x0], [0.78 0.78 0.81 0.81], [0.078 0.078 0.086], 'EdgeColor', 'w', 'EdgeAlpha', 0.24);
                 g.H.secT(k) = txt(x0 + 0.032, 0.795, sprintf('S%d', k), 'HorizontalAlignment', 'center', 'FontSize', 9.5, 'Color', C.muted);
             end
             rows = {'Last', 'Best', 'LTS lap'};
@@ -513,19 +513,19 @@ classdef Game < handle
                 g.H.rowK(k) = txt(0.025, 0.755 - (k - 1) * 0.033, rows{k}, 'FontSize', 10, 'Color', C.muted);
                 g.H.rowV(k) = txt(0.225, 0.755 - (k - 1) * 0.033, '–:––.–––', 'HorizontalAlignment', 'right', 'FontSize', 11);
             end
-            g.H.rowV(3).Color = C.gold;
-            g.H.laps = txt(0.025, 0.65, '', 'FontSize', 9.5, 'Color', [0.73 0.75 0.78], 'VerticalAlignment', 'top');
+            g.H.rowV(3).Color = C.muted;
+            g.H.laps = txt(0.025, 0.65, '', 'FontSize', 9.5, 'Color', [0.722 0.698 0.675], 'VerticalAlignment', 'top');
             % speedometer
-            pnl(0.01, 0.02, 0.2, 0.15); patch(hx, [0.01 0.014 0.014 0.01], [0.02 0.02 0.15 0.15], C.signal, 'EdgeColor', 'none');
-            g.H.spd = txt(0.1, 0.095, '0', 'HorizontalAlignment', 'right', 'FontName', disp_, 'FontWeight', 'bold', 'FontSize', 40);
+            pnl(0.01, 0.02, 0.2, 0.15);
+            g.H.spd = txt(0.1, 0.095, '0', 'HorizontalAlignment', 'right', 'FontName', disp_, 'FontSize', 40);
             txt(0.1, 0.052, 'km/h', 'HorizontalAlignment', 'right', 'FontSize', 9, 'Color', C.muted);
-            g.H.kw = txt(0.115, 0.105, '0 kW', 'FontSize', 15, 'FontWeight', 'bold', 'Color', C.gold);
+            g.H.kw = txt(0.115, 0.105, '0 kW', 'FontSize', 14, 'FontName', disp_, 'Color', C.paper);
             g.H.rpm = txt(0.115, 0.065, '0 rpm', 'FontSize', 9.5, 'Color', C.muted);
-            patch(hx, [0.02 0.19 0.19 0.02], [0.027 0.027 0.034 0.034], [0.13 0.15 0.17], 'EdgeColor', 'none');
-            g.H.bar = patch(hx, [0.02 0.02 0.02 0.02], [0.027 0.027 0.034 0.034], C.gold, 'EdgeColor', 'none');
+            patch(hx, [0.02 0.19 0.19 0.02], [0.027 0.027 0.034 0.034], [0.078 0.078 0.086], 'EdgeColor', 'none');
+            g.H.bar = patch(hx, [0.02 0.02 0.02 0.02], [0.027 0.027 0.034 0.034], C.paper, 'EdgeColor', 'none');
             % aero and grip
             pnl(0.37, 0.02, 0.63, 0.19);
-            g.H.aeroName = txt(0.38, 0.17, [g.entry.car ' · ' g.entry.name], 'FontName', disp_, 'FontWeight', 'bold', 'FontSize', 11);
+            g.H.aeroName = txt(0.38, 0.17, [g.entry.car ' · ' g.entry.name], 'FontName', disp_, 'FontSize', 11);
             lbl = {'Downforce', 'Drag', 'ClA with yaw loss', 'Body slip β', 'Grip limit'};
             for k = 1:5
                 txt(0.38, 0.14 - (k - 1) * 0.026, lbl{k}, 'FontSize', 9.5, 'Color', C.muted, 'Interpreter', 'none');
@@ -536,22 +536,23 @@ classdef Game < handle
             txt(0.98, 0.075, '↑ ↓ ← →  drive    Space  handbrake', 'HorizontalAlignment', 'right', 'FontSize', 9, 'Color', C.muted);
             txt(0.98, 0.045, 'R  back on track    C  camera    Esc  pause', 'HorizontalAlignment', 'right', 'FontSize', 9, 'Color', C.muted);
             % messages and start lights
-            g.H.msgT = txt(0.5, 0.74, '', 'HorizontalAlignment', 'center', 'FontName', disp_, 'FontWeight', 'bold', 'FontSize', 40, 'FontAngle', 'italic');
-            g.H.msgS = txt(0.5, 0.675, '', 'HorizontalAlignment', 'center', 'FontSize', 15, 'FontWeight', 'bold');
-            g.H.lights = plot(hx, 0.45:0.025:0.55, 0.93 * ones(1, 5), 'o', 'MarkerSize', 22, 'MarkerFaceColor', [0.17 0.05 0.06], 'MarkerEdgeColor', [0.09 0.1 0.11], 'LineWidth', 2);
+            g.H.msgP = patch(hx, [0.3 0.7 0.7 0.3], [0.63 0.63 0.81 0.81], C.ink, 'FaceAlpha', 0.84, 'EdgeColor', 'none', 'Visible', 'off');
+            g.H.msgT = txt(0.5, 0.74, '', 'HorizontalAlignment', 'center', 'FontName', disp_, 'FontSize', 36, 'Interpreter', 'tex');
+            g.H.msgS = txt(0.5, 0.675, '', 'HorizontalAlignment', 'center', 'FontSize', 14, 'FontName', F.strong);
+            g.H.lights = plot(hx, 0.45:0.025:0.55, 0.93 * ones(1, 5), 'o', 'MarkerSize', 22, 'MarkerFaceColor', C.surface, 'MarkerEdgeColor', C.muted, 'LineWidth', 1);
             g.H.lightsOn = scatter(hx, nan, nan, 420, C.signal, 'filled');
             % pause screen
             pz = hggroup(hx);
             patch(hx, 'Parent', pz, 'XData', [0 1 1 0], 'YData', [0 0 1 1], 'FaceColor', [0.03 0.04 0.05], 'FaceAlpha', 0.72, 'EdgeColor', 'none');
-            text(hx, 0.5, 0.6, 'Paused', 'Parent', pz, 'Color', C.paper, 'FontName', disp_, 'FontWeight', 'bold', 'FontSize', 48, 'FontAngle', 'italic', 'HorizontalAlignment', 'center');
+            text(hx, 0.5, 0.6, 'PAUSED', 'Parent', pz, 'Color', C.paper, 'FontName', disp_, 'FontSize', 48, 'HorizontalAlignment', 'center');
             text(hx, 0.5, 0.48, sprintf('Esc  resume      Enter  restart from the grid      Q  quit to the menu\nC  camera      G  ghost cars'), 'Parent', pz, ...
                 'Color', C.paper, 'FontName', mono, 'FontSize', 13, 'HorizontalAlignment', 'center');
             pz.Visible = 'off'; g.H.pause = pz;
             % minimap
-            ma = axes(g.fig, 'Units', 'normalized', 'Position', [0.78 0.78 0.21 0.2], 'Color', [0.04 0.05 0.06], 'XColor', 'none', 'YColor', 'none', 'HitTest', 'off');
+            ma = axes(g.fig, 'Units', 'normalized', 'Position', [0.78 0.78 0.21 0.2], 'Color', [0.039 0.039 0.043], 'XColor', 'none', 'YColor', 'none', 'HitTest', 'off');
             hold(ma, 'on'); axis(ma, 'equal'); g.mapAx = ma;
-            plot(ma, [g.T.x; g.T.x(1)], -[g.T.y; g.T.y(1)], 'Color', [0.95 0.95 0.92 0.9], 'LineWidth', 2.2);
-            p0 = hotlap.poseAt(g.T, 0); plot(ma, p0.x + [-1 1] * 7 * sin(p0.h), -(p0.y + [1 -1] * 7 * cos(p0.h)), 'Color', C.signal, 'LineWidth', 2.5);
+            plot(ma, [g.T.x; g.T.x(1)], -[g.T.y; g.T.y(1)], 'Color', [1 1 1 0.9], 'LineWidth', 2.2);
+            p0 = hotlap.poseAt(g.T, 0); plot(ma, p0.x + [-1 1] * 7 * sin(p0.h), -(p0.y + [1 -1] * 7 * cos(p0.h)), 'Color', C.paper, 'LineWidth', 2.5);
             pad = 8; ma.XLim = [min(g.T.x) - pad, max(g.T.x) + pad]; ma.YLim = [-max(g.T.y) - pad, -min(g.T.y) + pad];
             g.H.mapLts = plot(ma, nan, nan, 'o', 'MarkerSize', 7, 'Color', C.gold, 'LineWidth', 1.5);
             g.H.mapPb = plot(ma, nan, nan, 'o', 'MarkerSize', 7, 'Color', [0.81 0.91 1], 'LineWidth', 1.5);
@@ -562,7 +563,7 @@ classdef Game < handle
                 g.H.rowK(1).String = 'Top speed'; g.H.rowK(2).String = '0–100 km/h'; g.H.rowK(3).String = '75 m'; g.H.rowV(3).Color = C.paper;
                 set([g.H.secP g.H.secT g.H.dPb g.H.dLts], 'Visible', 'off');
             end
-            switch g.mode, case 'arcade', g.H.chip.String = 'ARCADE'; case 'free', g.H.chip.String = 'FREE ROAM'; otherwise, if g.entry.custom, g.H.chip.String = 'CUSTOM SETUP'; g.H.chip.Color = C.gold; end, end
+            switch g.mode, case 'arcade', g.H.chip.String = 'ARCADE'; case 'free', g.H.chip.String = 'FREE ROAM'; otherwise, if g.entry.custom, g.H.chip.String = 'CUSTOM SETUP'; g.H.chip.Color = C.paper; end, end
         end
 
         function stop(g)
@@ -661,12 +662,12 @@ classdef Game < handle
                 if L.active && L.valid && tl > 0.5
                     if ~isempty(b)
                         d = tl + L.pen - ghostTimeAt(b.ghost, L.prog) - (b.t - b.raw);
-                        setS(g.H.dPb, ['vs best ' fmtD(d, 2)]); g.H.dPb.Color = pickC(d < 0, C.fast, C.gold);
+                        setS(g.H.dPb, ['vs best ' fmtD(d, 2)]); g.H.dPb.Color = pickC(d < 0, C.paper, C.signal);
                     else
                         setS(g.H.dPb, 'vs best  no lap yet'); g.H.dPb.Color = C.paper;
                     end
                     dl = tl + L.pen - interp1(g.T.lts.s, g.T.lts.t, min(L.prog, g.T.LEN) / g.T.lts.scale, 'linear', 'extrap');
-                    setS(g.H.dLts, ['vs LTS ' fmtD(dl, 2)]); g.H.dLts.Color = pickC(dl < 0, C.fast, C.gold);
+                    setS(g.H.dLts, ['vs LTS ' fmtD(dl, 2)]); g.H.dLts.Color = pickC(dl < 0, C.paper, C.signal);
                 else
                     setS(g.H.dPb, 'vs best  –'); setS(g.H.dLts, 'vs LTS  –'); g.H.dPb.Color = C.paper; g.H.dLts.Color = C.paper;
                 end
@@ -696,22 +697,27 @@ classdef Game < handle
         end
 
         function paintSectors(g)
-            for k = 1:3, g.H.secP(k).FaceColor = [0.13 0.15 0.17]; g.H.secT(k).String = sprintf('S%d', k); g.H.secT(k).Color = g.COL.muted; end
+            for k = 1:3, g.H.secP(k).FaceColor = [0.078 0.078 0.086]; g.H.secT(k).String = sprintf('S%d', k); g.H.secT(k).Color = g.COL.muted; end
         end
 
         function paintSector(g, k, st)
             C = g.COL; b = g.bestNow();
-            if ~g.lap.valid, col = [0.25 0.27 0.3]; tc = C.paper;
-            elseif isempty(b), col = C.best; tc = [0.08 0.03 0.13];
-            elseif st < b.sectors(k), col = C.fast; tc = [0.02 0.13 0.06];
-            else, col = C.gold; tc = [0.16 0.11 0];
+            if ~g.lap.valid, col = C.signal; tc = C.paper;
+            elseif isempty(b) || st < b.sectors(k), col = C.paper; tc = C.ink;
+            else, col = C.surface; tc = C.paper;
             end
             g.H.secP(k).FaceColor = col; g.H.secT(k).String = sprintf('%.2f', st); g.H.secT(k).Color = tc;
         end
 
         function showMsg(g, t, col, dur, s)
-            c = g.COL.(col);
-            g.H.msgT.String = upper(t); g.H.msgT.Color = c; g.H.msgS.String = s; g.msgT = dur;
+            % col: 'bad' = wine band, white text (penalty, invalid lap); 'gain' = a time, all white; otherwise the last word is red italic
+            bad = strcmp(col, 'bad'); t = strrep(upper(t), '_', '\_'); k = find(t == ' ', 1, 'last');
+            if ~isempty(k) && ~strcmp(col, 'gain')
+                if bad, red = ''; else, red = sprintf('\\color[rgb]{%g %g %g}', g.COL.signal); end
+                t = [t(1:k) red '\it' t(k + 1:end)];
+            end
+            g.H.msgP.FaceColor = pickC(bad, g.COL.wine, g.COL.ink); g.H.msgP.Visible = 'on';
+            g.H.msgT.String = t; g.H.msgT.Color = g.COL.paper; g.H.msgS.String = s; g.msgT = dur;
         end
     end
 
@@ -790,7 +796,7 @@ for k = 1:size(parts, 1)
     [X, Y, Z] = boxXYZ(parts{k, 1}, parts{k, 2});
     patch(ax, X, Y, Z, col, 'Parent', G, 'FaceAlpha', 0.35, 'EdgeColor', 'none', 'FaceLighting', 'none');
 end
-text(ax, 0, 0, 1.9, label, 'Parent', G, 'Color', col, 'FontWeight', 'bold', 'FontSize', 12, 'HorizontalAlignment', 'center', 'BackgroundColor', [0.04 0.05 0.06]);
+text(ax, 0, 0, 1.9, label, 'Parent', G, 'Color', col, 'FontWeight', 'bold', 'FontSize', 12, 'HorizontalAlignment', 'center', 'BackgroundColor', [0.039 0.039 0.043]);
 G.Visible = 'off';
 end
 

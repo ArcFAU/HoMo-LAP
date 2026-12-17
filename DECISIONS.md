@@ -210,3 +210,10 @@ The owner said "go ahead" on making local play work offline. The page still load
 `blender\export_hotlap.py` keeps the previous export next to the new one (`faumax_tau.prev.glb`, about 35 MB). It was tracked, so every export added 35 MB to the repository. `*.prev.*` is now ignored and the two files were removed from the index only; they stay on disk, and git history has every committed export.
 
 **Why:** the owner said "go ahead" on the open item; the history already holds each export, so the second copy in git was only weight.
+
+## 2026-12-17 — The team's design system in HoMo-LAP too
+
+The owner asked for the look FS Lap got on 2026-12-17 "in everyother versions". HoMo-LAP uses the same mapping: white = faster, red = slower or invalid, wine band with white text = penalty or invalid lap. The old purple (personal best) and green (faster) sector colours are gone, because the system allows no other colours; both are a white chip now. The LTS ghost car, its label and the cones keep their own colours, as in FS Lap.
+
+The web game loads Montserrat and Michroma from Google Fonts, as it did the old fonts. MATLAB uses them only when they are installed for all users of the PC, otherwise Segoe UI (`+hotlap\fonts.m`).
+
